@@ -1,0 +1,16 @@
+:root {
+  --color-obsidian: #101211;
+  --color-lime: #d7ff35;
+  --color-warm-white: #f0f0ea;
+  --color-graphite: #343a38;
+  --color-muted-grey: #858b87;
+
+  /* Derived surfaces */
+  --color-ink: #080a09;
+  --color-surface: #191d1b;
+  --color-line: rgba(240, 240, 234, 0.14);
+  --color-line-strong: rgba(240, 240, 234, 0.28);
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --header-height: 76px;
+}
