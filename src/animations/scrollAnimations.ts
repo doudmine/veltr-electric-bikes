@@ -23,6 +23,10 @@ export function useScrollReveal<T extends HTMLElement>(
     const context = gsap.context(() => {
       const targets = selector ? root.querySelectorAll(selector) : [root];
       if (!targets.length) return;
+
+      const threshold = window.innerHeight * (start.includes('%') ? 0.82 : 0.9);
+      const alreadyVisible = root.getBoundingClientRect().top < threshold;
+
       gsap.fromTo(
         targets,
         { autoAlpha: 0, y },
@@ -32,7 +36,8 @@ export function useScrollReveal<T extends HTMLElement>(
           duration: 0.9,
           ease: 'power3.out',
           stagger,
-          scrollTrigger: { trigger: root, start, once: true },
+          // Content already on screen must animate without waiting for a scroll event.
+          ...(alreadyVisible ? {} : { scrollTrigger: { trigger: root, start, once: true } }),
         },
       );
     }, root);
