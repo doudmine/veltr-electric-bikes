@@ -1,27 +1,23 @@
-import { Button } from '../components/ui/Button';
-import { Container } from '../components/ui/Container';
+import { BrandStatement } from '../components/home/BrandStatement';
+import { CollectionPreview } from '../components/home/CollectionPreview';
+import { FeaturedProduct } from '../components/home/FeaturedProduct';
+import { HeroSection } from '../components/home/HeroSection';
+import { LifestyleSection } from '../components/home/LifestyleSection';
+import { NewsletterSection } from '../components/home/NewsletterSection';
+import { PhilosophySection } from '../components/home/PhilosophySection';
+import { TechnologySection } from '../components/home/TechnologySection';
 
 export function HomePage() {
   return (
     <main>
-      <section className="relative flex min-h-screen items-center overflow-hidden pt-[var(--header-height)]">
-        <Container>
-          <p className="label-mono mb-8 text-lime">Electric mobility / 001</p>
-          <h1 className="font-display text-display font-medium uppercase text-warm-white">
-            The future
-            <br />
-            moves with you.
-          </h1>
-          <div className="mt-10 flex flex-wrap gap-3 sm:gap-4">
-            <Button to="/collections" size="lg">
-              Explore collection
-            </Button>
-            <Button to="/technology" variant="outline" size="lg">
-              The technology
-            </Button>
-          </div>
-        </Container>
-      </section>
+      <HeroSection />
+      <BrandStatement />
+      <FeaturedProduct />
+      <TechnologySection />
+      <CollectionPreview />
+      <LifestyleSection />
+      <PhilosophySection />
+      <NewsletterSection />
     </main>
   );
 }

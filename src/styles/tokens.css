@@ -1,9 +1,19 @@
 :root {
+  /* Hex tokens for raw CSS usage */
   --color-obsidian: #101211;
   --color-lime: #d7ff35;
   --color-warm-white: #f0f0ea;
   --color-graphite: #343a38;
   --color-muted-grey: #858b87;
+
+  /* RGB channels so Tailwind opacity modifiers work (e.g. text-warm-white/70) */
+  --color-obsidian-rgb: 16 18 17;
+  --color-lime-rgb: 215 255 53;
+  --color-warm-white-rgb: 240 240 234;
+  --color-graphite-rgb: 52 58 56;
+  --color-muted-grey-rgb: 133 139 135;
+  --color-ink-rgb: 8 10 9;
+  --color-surface-rgb: 25 29 27;
 
   /* Derived surfaces */
   --color-ink: #080a09;

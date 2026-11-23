@@ -9,9 +9,11 @@ export const navigationLinks = [
 export function Navigation({
   onNavigate,
   className = '',
+  linkClassName = '',
 }: {
   onNavigate?: () => void;
   className?: string;
+  linkClassName?: string;
 }) {
   return (
     <nav aria-label="Main navigation" className={className}>
@@ -24,6 +26,7 @@ export function Navigation({
             [
               'font-mono text-label uppercase tracking-[0.14em] transition-colors duration-300',
               isActive ? 'text-lime' : 'text-warm-white hover:text-lime',
+              linkClassName,
             ].join(' ')
           }
         >

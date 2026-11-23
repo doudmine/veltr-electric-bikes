@@ -31,7 +31,8 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
       <div className="flex flex-1 flex-col justify-between px-5 py-10">
         <Navigation
           onNavigate={onClose}
-          className="flex flex-col items-start gap-7 [&>a]:font-display [&>a]:text-h2 [&>a]:uppercase"
+          className="flex flex-col items-start gap-7"
+          linkClassName="!font-display !text-h2 !tracking-[-0.035em]"
         />
         <div className="space-y-3">
           <p className="label-mono text-lime">The future moves with you.</p>

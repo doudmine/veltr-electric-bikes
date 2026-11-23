@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link } from 'react-router';
 
-type Variant = 'primary' | 'outline' | 'ghost';
+type Variant = 'primary' | 'outline' | 'ghost' | 'dark';
 type Size = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps
@@ -16,6 +16,7 @@ const variants: Record<Variant, string> = {
   primary: 'bg-lime text-obsidian hover:bg-warm-white',
   outline: 'border border-line-strong text-warm-white hover:border-lime hover:text-lime',
   ghost: 'text-warm-white hover:text-lime',
+  dark: 'border border-graphite text-obsidian hover:border-obsidian hover:bg-obsidian hover:text-warm-white',
 };
 
 const sizes: Record<Size, string> = {
