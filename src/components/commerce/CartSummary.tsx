@@ -1,0 +1,47 @@
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { useCart } from '../../hooks/useCart';
+import { formatPrice } from '../../utils/formatPrice';
+import { Button } from '../ui/Button';
+
+export function CartSummary() {
+  const { cart, checkout, clearCart } = useCart();
+  const [message, setMessage] = useState<string | null>(null);
+
+  const onCheckout = async () => {
+    const result = await checkout();
+    setMessage(result.message);
+  };
+
+  return (
+    <div className="border-t border-line pt-6">
+      <div className="flex items-baseline justify-between gap-4">
+        <span className="label-mono text-muted-grey">Subtotal</span>
+        <span className="font-mono text-lg text-warm-white">{formatPrice(cart.subtotal)}</span>
+      </div>
+      <p className="mt-3 font-mono text-[0.625rem] uppercase leading-relaxed tracking-[0.14em] text-muted-grey">
+        Shipping and taxes are not calculated in this demo.
+      </p>
+
+      <Button type="button" onClick={() => void onCheckout()} className="mt-6 w-full">
+        Checkout — placeholder
+      </Button>
+      <p aria-live="polite" className="mt-4 min-h-8 text-xs leading-relaxed text-lime">
+        {message}
+      </p>
+
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
+        <Link to="/collections" className="label-mono text-muted-grey hover:text-lime">
+          Continue shopping
+        </Link>
+        <button
+          type="button"
+          onClick={() => void clearCart()}
+          className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted-grey transition-colors hover:text-lime"
+        >
+          Clear cart
+        </button>
+      </div>
+    </div>
+  );
+}

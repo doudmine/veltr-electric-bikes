@@ -2,31 +2,54 @@ import { useEffect, useRef } from 'react';
 import { ShoppingBag, X } from 'lucide-react';
 import { useCart } from '../../hooks/useCart';
 import { Button } from '../ui/Button';
+import { CartItem } from './CartItem';
+import { CartSummary } from './CartSummary';
 
 export function CartDrawer() {
-  const { cart, isOpen, closeCart } = useCart();
+  const { cart, isLoading, isOpen, closeCart } = useCart();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     const previousOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
     closeButtonRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeCart();
+      if (event.key === 'Escape') {
+        closeCart();
+        return;
+      }
+      if (event.key !== 'Tab' || !panelRef.current) return;
+      const focusable = panelRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      );
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      previouslyFocused?.focus();
     };
   }, [isOpen, closeCart]);
 
   if (!isOpen) return null;
 
   const itemCount = cart.lines.reduce((total, line) => total + line.quantity, 0);
+  const isEmpty = cart.lines.length === 0;
 
   return (
     <div className="fixed inset-0 z-[60]">
@@ -37,6 +60,7 @@ export function CartDrawer() {
         className="absolute inset-0 h-full w-full bg-black/70 backdrop-blur-sm"
       />
       <aside
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label="Shopping cart"
@@ -57,21 +81,31 @@ export function CartDrawer() {
           </button>
         </div>
 
-        <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-          <ShoppingBag size={32} strokeWidth={1} className="text-muted-grey" />
-          <p className="mt-6 font-display text-2xl uppercase">Your cart is empty</p>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-grey">
-            Explore the collection and find the machine that moves with you.
-          </p>
-          <Button to="/collections" onClick={closeCart} className="mt-8">
-            Explore collection
-          </Button>
-        </div>
+        {isLoading ? (
+          <div className="flex flex-1 items-center justify-center">
+            <span className="label-mono text-muted-grey">Loading cart…</span>
+          </div>
+        ) : isEmpty ? (
+          <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
+            <ShoppingBag size={32} strokeWidth={1} className="text-muted-grey" />
+            <p className="mt-6 font-display text-2xl uppercase">Your cart is empty</p>
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-grey">
+              Explore the collection and find the machine that moves with you.
+            </p>
+            <Button to="/collections" onClick={closeCart} className="mt-8">
+              Explore collection
+            </Button>
+          </div>
+        ) : (
+          <ul className="flex-1 overflow-y-auto px-6">
+            {cart.lines.map((line) => (
+              <CartItem key={line.id} line={line} onNavigate={closeCart} />
+            ))}
+          </ul>
+        )}
 
-        <div className="shrink-0 border-t border-line px-6 py-5">
-          <p className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted-grey">
-            Checkout is a placeholder in this concept store.
-          </p>
+        <div className="shrink-0 px-6 py-5">
+          {!isEmpty && !isLoading && <CartSummary />}
         </div>
       </aside>
     </div>
