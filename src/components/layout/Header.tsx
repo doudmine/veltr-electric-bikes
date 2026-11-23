@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import { Link } from 'react-router';
 import { Menu, ShoppingBag } from 'lucide-react';
 import { useCart } from '../../hooks/useCart';
@@ -46,9 +47,15 @@ export function Header() {
           >
             <ShoppingBag size={19} strokeWidth={1.5} />
             {itemCount > 0 && (
-              <span className="absolute right-0 top-1 flex h-4 min-w-4 items-center justify-center bg-lime px-1 font-mono text-[0.625rem] text-obsidian">
+              <motion.span
+                key={itemCount}
+                initial={{ scale: 0.5 }}
+                animate={{ scale: 1 }}
+                transition={{ duration: 0.25, ease: 'easeOut' }}
+                className="absolute right-0 top-1 flex h-4 min-w-4 items-center justify-center bg-lime px-1 font-mono text-[0.625rem] text-obsidian"
+              >
                 {itemCount}
-              </span>
+              </motion.span>
             )}
           </button>
           <button

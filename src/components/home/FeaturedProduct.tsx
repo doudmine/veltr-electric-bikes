@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { useParallax, useScrollReveal } from '../../animations/scrollAnimations';
 import { Button } from '../ui/Button';
 import { Container } from '../ui/Container';
 
@@ -9,11 +11,15 @@ const details = [
 ];
 
 export function FeaturedProduct() {
+  const ref = useRef<HTMLElement>(null);
+  useScrollReveal(ref, { selector: '[data-reveal]', stagger: 0.1 });
+  useParallax(ref, { amount: 6 });
+
   return (
-    <section className="overflow-hidden py-24 lg:py-36">
+    <section ref={ref} className="overflow-hidden py-24 lg:py-36">
       <Container>
         <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
-          <div className="relative lg:-mt-10">
+          <div data-reveal className="relative lg:-mt-10">
             <div className="relative aspect-[4/3] overflow-hidden bg-surface">
               <img
                 src="/images/featured-one.webp"
@@ -21,7 +27,8 @@ export function FeaturedProduct() {
                 width={1400}
                 height={1050}
                 loading="lazy"
-                className="h-full w-full object-cover"
+                data-parallax
+                className="h-full w-full scale-110 object-cover"
               />
               <span className="absolute bottom-4 left-4 label-mono text-warm-white">
                 Fig. 01 — ONE
@@ -31,14 +38,14 @@ export function FeaturedProduct() {
           </div>
 
           <div>
-            <p className="label-mono text-lime">Featured / 001</p>
-            <h2 className="mt-6 font-display text-h2 font-medium uppercase">VÉLTR ONE</h2>
-            <p className="mt-6 max-w-lg text-lead text-muted-grey">
+            <p data-reveal className="label-mono text-lime">Featured / 001</p>
+            <h2 data-reveal className="mt-6 font-display text-h2 font-medium uppercase">VÉLTR ONE</h2>
+            <p data-reveal className="mt-6 max-w-lg text-lead text-muted-grey">
               A quieter way through the city. ONE distils electric mobility into its cleanest form:
               no clutter, no noise, just the distance ahead.
             </p>
 
-            <dl className="mt-12 divide-y divide-line border-y border-line">
+            <dl data-reveal className="mt-12 divide-y divide-line border-y border-line">
               {details.map((detail) => (
                 <div key={detail.label} className="flex items-center justify-between gap-6 py-4">
                   <dt className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted-grey">
@@ -49,9 +56,11 @@ export function FeaturedProduct() {
               ))}
             </dl>
 
-            <Button to="/products/veltr-one" className="mt-10">
-              View VÉLTR ONE <ArrowUpRight size={16} strokeWidth={1.5} />
-            </Button>
+            <span data-reveal className="mt-10 inline-flex">
+              <Button to="/products/veltr-one">
+                View VÉLTR ONE <ArrowUpRight size={16} strokeWidth={1.5} />
+              </Button>
+            </span>
           </div>
         </div>
       </Container>

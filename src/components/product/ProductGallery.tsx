@@ -1,3 +1,5 @@
+import { AnimatePresence, motion } from 'motion/react';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import type { Product, ProductImage } from '../../types/product';
 
 export function ProductGallery({
@@ -9,6 +11,8 @@ export function ProductGallery({
   activeImage: ProductImage;
   onSelect: (image: ProductImage) => void;
 }) {
+  const reducedMotion = useReducedMotion();
+
   return (
     <div className="grid gap-4 lg:grid-cols-[88px_1fr] lg:gap-5">
       <div className="order-2 flex gap-3 overflow-x-auto pb-1 lg:order-1 lg:flex-col lg:overflow-visible lg:pb-0">
@@ -35,15 +39,21 @@ export function ProductGallery({
         ))}
       </div>
 
-      <div className="order-1 aspect-[4/5] overflow-hidden bg-surface lg:order-2">
-        <img
-          key={activeImage.src}
-          src={activeImage.src}
-          alt={activeImage.altText}
-          width={activeImage.width}
-          height={activeImage.height}
-          className="h-full w-full object-cover"
-        />
+      <div className="relative order-1 aspect-[4/5] overflow-hidden bg-surface lg:order-2">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.img
+            key={activeImage.src}
+            src={activeImage.src}
+            alt={activeImage.altText}
+            width={activeImage.width}
+            height={activeImage.height}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reducedMotion ? 0 : 0.35 }}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </AnimatePresence>
       </div>
     </div>
   );

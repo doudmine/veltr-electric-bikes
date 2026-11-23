@@ -1,4 +1,6 @@
+import { motion } from 'motion/react';
 import { Minus, Plus } from 'lucide-react';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { AddToCartButton } from '../commerce/AddToCartButton';
 import type { Product, ProductVariant } from '../../types/product';
 
@@ -24,6 +26,9 @@ export function ProductConfigurator({
   onQuantityChange: (quantity: number) => void;
   onAddToCart: () => void;
 }) {
+  const reducedMotion = useReducedMotion();
+  const tap = reducedMotion ? undefined : { scale: 0.95 };
+
   return (
     <div className="mt-12 border-t border-line pt-10">
       <fieldset>
@@ -32,9 +37,10 @@ export function ProductConfigurator({
         </legend>
         <div className="mt-5 flex flex-wrap gap-3">
           {product.variants.map((variant) => (
-            <button
+            <motion.button
               key={variant.id}
               type="button"
+              whileTap={tap}
               disabled={!variant.availableForSale}
               aria-pressed={variant.id === selectedVariant.id}
               onClick={() => onVariantChange(variant)}
@@ -52,7 +58,7 @@ export function ProductConfigurator({
               <span className="font-mono text-[0.625rem] uppercase tracking-[0.14em]">
                 {variant.title}
               </span>
-            </button>
+            </motion.button>
           ))}
         </div>
       </fieldset>
@@ -61,25 +67,27 @@ export function ProductConfigurator({
         <div>
           <p className="label-mono text-muted-grey">Quantity</p>
           <div className="mt-3 flex items-center gap-4">
-            <button
+            <motion.button
               type="button"
+              whileTap={tap}
               onClick={() => onQuantityChange(Math.max(1, quantity - 1))}
               aria-label="Decrease quantity"
               className="flex h-11 w-11 items-center justify-center border border-line-strong text-warm-white transition-colors hover:border-lime hover:text-lime"
             >
               <Minus size={16} strokeWidth={1.5} />
-            </button>
+            </motion.button>
             <span aria-live="polite" className="min-w-8 text-center font-mono text-sm text-warm-white">
               {quantity}
             </span>
-            <button
+            <motion.button
               type="button"
+              whileTap={tap}
               onClick={() => onQuantityChange(Math.min(99, quantity + 1))}
               aria-label="Increase quantity"
               className="flex h-11 w-11 items-center justify-center border border-line-strong text-warm-white transition-colors hover:border-lime hover:text-lime"
             >
               <Plus size={16} strokeWidth={1.5} />
-            </button>
+            </motion.button>
           </div>
         </div>
 

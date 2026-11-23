@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { Link } from 'react-router';
 import { Minus, Plus, X } from 'lucide-react';
 import { useCart } from '../../hooks/useCart';
@@ -61,26 +62,28 @@ export function CartItem({
 
         <div className="mt-4 flex items-center justify-between gap-3">
           <div className="flex items-center border border-line-strong">
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.92 }}
               onClick={() => void updateLine(line.id, line.quantity - 1)}
               disabled={line.quantity <= 1}
               aria-label={`Decrease quantity of ${line.title} ${line.variantTitle}`}
               className="flex h-8 w-8 items-center justify-center text-warm-white transition-colors hover:text-lime disabled:pointer-events-none disabled:opacity-30"
             >
               <Minus size={13} strokeWidth={1.5} />
-            </button>
+            </motion.button>
             <span aria-live="polite" className="min-w-7 text-center font-mono text-xs text-warm-white">
               {line.quantity}
             </span>
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.92 }}
               onClick={() => void updateLine(line.id, line.quantity + 1)}
               aria-label={`Increase quantity of ${line.title} ${line.variantTitle}`}
               className="flex h-8 w-8 items-center justify-center text-warm-white transition-colors hover:text-lime"
             >
               <Plus size={13} strokeWidth={1.5} />
-            </button>
+            </motion.button>
           </div>
           <p className="font-mono text-sm text-warm-white">
             {formatPrice({ amount: lineTotal.toFixed(2), currencyCode: line.price.currencyCode })}

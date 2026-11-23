@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react';
 import { RouterProvider } from 'react-router';
 import { CartProvider } from '../contexts/CartContext';
 import { CatalogProvider } from '../contexts/CatalogContext';
@@ -12,10 +13,12 @@ const catalogService = new MockCatalogService();
 
 export function App() {
   return (
-    <CatalogProvider catalogService={catalogService}>
-      <CartProvider cartService={cartService}>
-        <RouterProvider router={router} />
-      </CartProvider>
-    </CatalogProvider>
+    <MotionConfig reducedMotion="user">
+      <CatalogProvider catalogService={catalogService}>
+        <CartProvider cartService={cartService}>
+          <RouterProvider router={router} />
+        </CartProvider>
+      </CatalogProvider>
+    </MotionConfig>
   );
 }
