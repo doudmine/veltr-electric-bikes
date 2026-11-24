@@ -107,5 +107,6 @@ generator was unavailable (invalid credentials), so bespoke renders were not pro
 ## Verification
 
 - `yarn typecheck` and `yarn build` pass.
-- Lighthouse (dev): Accessibility 1.0, Best Practices 1.0, SEO 1.0.
+- Lighthouse (Hydrogen dev): Accessibility 1.0, Best Practices 1.0, SEO 1.0.
 - Verified at 360/390, 768/1000 and 1440 px widths, with reduced-motion emulation.
+- GSAP hooks use an isomorphic layout effect under SSR; hero/scroll/parallax and Motion UI transitions were re-verified after the Hydrogen migration.

@@ -1,6 +1,9 @@
-import { useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import type { RefObject } from 'react';
 import { gsap, prefersReducedMotion } from './gsap';
+
+/** Avoids React's server-side useLayoutEffect warning under Hydrogen SSR. */
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 interface RevealOptions {
   selector?: string;
@@ -16,7 +19,7 @@ export function useScrollReveal<T extends HTMLElement>(
   ref: RefObject<T | null>,
   { selector, y = 36, stagger = 0, start = 'top 82%', resetKey }: RevealOptions = {},
 ) {
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const root = ref.current;
     if (!root || prefersReducedMotion()) return;
 
@@ -48,7 +51,7 @@ export function useScrollReveal<T extends HTMLElement>(
 
 /** Hero entrance timeline. GSAP only — no Motion components inside the hero. */
 export function useHeroEntrance(ref: RefObject<HTMLElement | null>) {
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const root = ref.current;
     if (!root || prefersReducedMotion()) return;
 
@@ -71,7 +74,7 @@ export function useParallax<T extends HTMLElement>(
   ref: RefObject<T | null>,
   { selector = '[data-parallax]', amount = 8 }: { selector?: string; amount?: number } = {},
 ) {
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const root = ref.current;
     if (!root || prefersReducedMotion()) return;
 
