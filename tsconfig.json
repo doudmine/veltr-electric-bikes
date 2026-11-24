@@ -9,13 +9,21 @@
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
+    "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "types": ["vite/client", "node"]
+    "types": ["vite/client", "node"],
+    "plugins": [{ "name": "@shopify/hydrogen/ts-plugin" }]
   },
-  "include": ["src", "vite.config.ts"]
+  "include": [
+    "app/**/*",
+    "env.d.ts",
+    "react-router.config.ts",
+    "vite.config.ts",
+    "server.ts"
+  ]
 }

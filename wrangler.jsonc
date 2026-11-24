@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "veltr-storefront",
+  "main": "./dist/server/index.js",
+  "compatibility_date": "2026-11-23",
+  "assets": {
+    "directory": "./dist/client"
+  },
+  "vars": {
+    "COMMERCE_PROVIDER": "mock-shop",
+    "PUBLIC_STORE_DOMAIN": "kerb-circuit-93bcb160.mock.shop",
+    "PUBLIC_STOREFRONT_ID": "0"
+  }
+}

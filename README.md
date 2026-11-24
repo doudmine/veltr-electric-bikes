@@ -1,8 +1,12 @@
 # VÉLTR
 
-A premium, frontend-only e-commerce concept for a **fictional** electric mobility brand.
+A premium e-commerce concept for a **fictional** electric mobility brand, running on
+Shopify Hydrogen with React Router 7 framework mode. During the migration the initial
+catalog provider is mock.shop (no credentials required); the real Storefront API can be
+enabled later by changing one configuration value.
+
 Products, prices, specifications, milestones and performance figures are illustrative
-demonstration data. Checkout is a placeholder — no payment is processed.
+demonstration data. Checkout remains explicitly simulated — no payment is processed.
 
 ## Requirements
 
@@ -19,9 +23,9 @@ export PATH="$HOME/.nvm/versions/node/v22.23.4/bin:$PATH"
 
 ```bash
 yarn install
-yarn dev          # http://localhost:5173
-yarn typecheck    # tsc --noEmit
-yarn build        # typecheck + production build to dist/
+yarn dev          # Hydrogen dev server (MiniOxygen) at http://localhost:5173
+yarn typecheck    # react-router typegen + tsc --noEmit
+yarn build        # production client + SSR build to dist/
 yarn preview      # serve the production build
 ```
 
@@ -34,27 +38,26 @@ python3 scripts/build-image-assets.py
 ## Architecture
 
 ```
-src/
-  app/          composition root, router, root layout
-  components/   layout, ui, home, product, commerce, technology
-  pages/        route components (lazy loaded)
-  contexts/     CartContext (state + UI actions), CatalogContext (service injection)
-  hooks/        useCart, useProducts/useProduct/useCollection, useReducedMotion
-  services/     CatalogService / CartService interfaces + mock implementations
-  data/         single source of truth for the fictional catalogue
-  types/        normalized Product / Collection / Cart types
-  animations/   GSAP registration and scroll hooks
-  styles/       design tokens and global styles
+app/
+  root.tsx, entry.client.tsx, entry.server.tsx   Hydrogen document + SSR/client entries
+  routes.ts, routes/*                            React Router framework routes
+  lib/commerce/services.ts                       single provider composition point
+  components/                                    layout, ui, home, product, commerce, technology
+  pages/                                         existing VÉLTR pages (unchanged visuals)
+  contexts/, hooks/                              cart state + data hooks
+  services/, types/                              service interfaces + normalized domain types
+  data/                                          legacy local catalogue (unused fallback)
+  animations/, styles/                           GSAP hooks, design tokens, Tailwind styles
+server.ts                                        runtime-agnostic Web fetch entry
+react-router.config.ts, vite.config.ts, wrangler.jsonc
 ```
 
 ### Service boundaries
 
-`App.tsx` is the only place that constructs services:
-
-```ts
-const cartService = new MockCartService();
-const catalogService = new MockCatalogService();
-```
+`app/lib/commerce/services.ts` is the only place that constructs providers. It
+currently returns the legacy local services so the Hydrogen foundation can be
+verified; Phase 2 will switch it to mock.shop implementations. UI code never
+constructs a service.
 
 - Components receive data through hooks (`useProducts`, `useCart`), never from `data/`.
 - `Product` uses Shopify-like `Money` objects and variant IDs.
@@ -65,8 +68,8 @@ const catalogService = new MockCatalogService();
 ### Future Shopify Hydrogen migration
 
 1. Implement `CatalogService` and `CartService` with the Storefront API.
-2. Replace the two service instances in `App.tsx`.
-3. Move `CartProvider`'s state to Hydrogen's cart route data if desired.
+2. Change `COMMERCE_PROVIDER` in `.env` (and the selection in `app/lib/commerce/services.ts`).
+3. Cart state moves to server actions with the cart ID in an HttpOnly cookie.
 
 No component imports a mock implementation, so presentation code should not need changes.
 React Router 7 is used now to align with the Hydrogen sibling project's routing API.
