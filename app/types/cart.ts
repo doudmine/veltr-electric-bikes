@@ -27,6 +27,9 @@ export interface Cart {
   id: string;
   lines: CartLine[];
   subtotal: Money;
+  /** Shopify Storefront URL. mock.shop returns a simulated checkout URL. */
+  checkoutUrl?: string;
+  isSimulatedCheckout?: boolean;
 }
 
 export interface CheckoutResult {

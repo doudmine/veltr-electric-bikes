@@ -17,7 +17,7 @@ import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
 import { CartProvider } from './contexts/CartContext';
 import { CatalogProvider } from './contexts/CatalogContext';
-import { createCommerceServices } from './lib/commerce/services';
+import { createLegacyServices } from './lib/commerce/legacy-services';
 import stylesheet from './styles/globals.css?url';
 
 export const meta: MetaFunction = () => [
@@ -34,7 +34,7 @@ export const links: LinksFunction = () => [
 ];
 
 function AppProviders({ children }: { children: ReactNode }) {
-  const [services] = useState(() => createCommerceServices());
+  const [services] = useState(() => createLegacyServices());
   return (
     <MotionConfig reducedMotion="user">
       <CatalogProvider catalogService={services.catalogService}>

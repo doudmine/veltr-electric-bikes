@@ -65,6 +65,22 @@ constructs a service.
 - `MockCartService` owns localStorage persistence behind a browser guard; UI components never touch storage.
 - `checkout()` returns `{ ok: false, reason: 'not_connected' }`.
 
+### mock.shop integration (Phase 2)
+
+- Active catalog: **Kerb Circuit** (`kerb-circuit-93bcb160.mock.shop`), selected from mock.shop's public store directory for its electric mobility range.
+- The Storefront client is created per request in `app/lib/commerce/client.server.ts`. No token is needed for `*.mock.shop`.
+- `app/lib/commerce/services.server.ts` is the only provider switch: `COMMERCE_PROVIDER=mock-shop` (default) or `shopify`.
+- Catalog and cart GraphQL documents live in `app/lib/commerce/graphql/`; responses are normalized to the existing VÉLTR domain types by `app/lib/commerce/mappers.ts`.
+
+**Verified mock.shop limitations:**
+
+- Checkout is **simulated**: `checkoutUrl` is returned, but no order is created and no payment is processed. The UI must keep the explicit demonstration label.
+- `products(query: ...)` silently ignores the filter. Search uses `QueryRoot.search(query:, types: [PRODUCT])`.
+- `compareAtPriceRange.minVariantPrice` may be `"0.0"` when there is no compare-at price; the mapper converts it to `null`.
+- Product metafields use the newer `metafield(namespace:, key:)` syntax; no VÉLTR-style specification keys were found in this catalog, so specifications are mapped from ordinary product fields.
+- Cursors are supported for `products`, `collections.products` and `search`/`cart` line connections.
+- The legacy `app/data/products.ts` catalogue remains in the tree as an unused fallback; it is not the primary source.
+
 ### Future Shopify Hydrogen migration
 
 1. Implement `CatalogService` and `CartService` with the Storefront API.
