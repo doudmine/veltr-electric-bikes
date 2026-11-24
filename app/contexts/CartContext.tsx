@@ -23,6 +23,7 @@ interface CartContextValue {
   isLoading: boolean;
   isOpen: boolean;
   checkoutMessage: string;
+  checkoutUrl?: string;
   simulatedCheckout: boolean;
   openCart: () => void;
   closeCart: () => void;
@@ -47,6 +48,7 @@ export function CartProvider({
   const [cart, setCart] = useState<Cart>(initialCart);
   const [isOpen, setIsOpen] = useState(false);
   const [checkoutMessage, setCheckoutMessage] = useState('');
+  const [checkoutUrl, setCheckoutUrl] = useState<string | undefined>();
   const lastToken = useRef<string | null>(null);
   const submissionCount = useRef(0);
   const fetcher = useFetcher<CartActionData>();
@@ -57,6 +59,7 @@ export function CartProvider({
     lastToken.current = result.token;
     setCart(result.cart);
     setCheckoutMessage(result.message ?? '');
+    setCheckoutUrl(result.checkoutUrl);
   }, [fetcher.data]);
 
   const submit = useCallback(
@@ -103,6 +106,7 @@ export function CartProvider({
       isLoading: fetcher.state !== 'idle',
       isOpen,
       checkoutMessage,
+      checkoutUrl,
       simulatedCheckout,
       openCart,
       closeCart,
@@ -112,7 +116,7 @@ export function CartProvider({
       clearCart,
       checkout,
     }),
-    [cart, fetcher.state, isOpen, checkoutMessage, simulatedCheckout, openCart, closeCart, addLine, updateLine, removeLine, clearCart, checkout],
+    [cart, fetcher.state, isOpen, checkoutMessage, checkoutUrl, simulatedCheckout, openCart, closeCart, addLine, updateLine, removeLine, clearCart, checkout],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

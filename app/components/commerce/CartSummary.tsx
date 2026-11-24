@@ -4,7 +4,7 @@ import { formatPrice } from '../../utils/formatPrice';
 import { Button } from '../ui/Button';
 
 export function CartSummary() {
-  const { cart, checkout, clearCart, checkoutMessage, simulatedCheckout } = useCart();
+  const { cart, checkout, clearCart, checkoutMessage, checkoutUrl, simulatedCheckout } = useCart();
 
   return (
     <div className="border-t border-line pt-6">
@@ -18,9 +18,18 @@ export function CartSummary() {
           : 'Shipping and taxes are calculated at checkout.'}
       </p>
 
-      <Button type="button" onClick={checkout} className="mt-6 w-full">
-        Checkout — placeholder
-      </Button>
+      {!simulatedCheckout && checkoutUrl ? (
+        <a
+          href={checkoutUrl}
+          className="mt-6 block w-full bg-lime px-6 py-4 text-center font-mono text-label uppercase tracking-[0.14em] text-obsidian transition-colors hover:bg-warm-white"
+        >
+          Continue to checkout
+        </a>
+      ) : (
+        <Button type="button" onClick={checkout} className="mt-6 w-full">
+          Checkout — placeholder
+        </Button>
+      )}
       <p aria-live="polite" className="mt-4 min-h-8 text-xs leading-relaxed text-lime">
         {checkoutMessage}
       </p>
