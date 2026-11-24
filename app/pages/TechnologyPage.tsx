@@ -6,6 +6,7 @@ import { SpecComparison } from '../components/technology/SpecComparison';
 import { Button } from '../components/ui/Button';
 import { Container } from '../components/ui/Container';
 import { PageIntro } from '../components/ui/PageIntro';
+import type { Product } from '../types/product';
 
 const systems = [
   {
@@ -31,7 +32,7 @@ const systems = [
   },
 ];
 
-export function TechnologyPage() {
+export function TechnologyPage({ products }: { products: Product[] }) {
   const ref = useRef<HTMLElement>(null);
   useScrollReveal(ref, { selector: '[data-reveal]', stagger: 0.09 });
   useParallax(ref, { amount: 6 });
@@ -131,7 +132,7 @@ export function TechnologyPage() {
             </p>
           </div>
           <div data-reveal className="mt-12">
-            <SpecComparison />
+            <SpecComparison products={products} />
           </div>
         </Container>
       </section>

@@ -3,6 +3,7 @@ import { Container } from '../ui/Container';
 
 const explore = [
   { to: '/collections', label: 'All products' },
+  { to: '/search', label: 'Search' },
   { to: '/technology', label: 'Technology' },
   { to: '/about', label: 'About VÉLTR' },
   { to: '/cart', label: 'Cart' },

@@ -9,6 +9,6 @@ export default [
   { path: 'technology', file: 'routes/technology.tsx' },
   { path: 'about', file: 'routes/about.tsx' },
   { path: 'cart', file: 'routes/cart.tsx' },
-  { path: 'mock-shop-check', file: 'routes/mock-shop-check.tsx' },
+  { path: 'search', file: 'routes/search.tsx' },
   { path: '*', file: 'routes/404.tsx' },
 ] satisfies RouteConfig;

@@ -2,6 +2,7 @@ import { NavLink } from 'react-router';
 
 export const navigationLinks = [
   { to: '/collections', label: 'Shop' },
+  { to: '/search', label: 'Search' },
   { to: '/technology', label: 'Technology' },
   { to: '/about', label: 'About' },
 ];

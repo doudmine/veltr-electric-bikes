@@ -1,10 +1,11 @@
 import { useRef } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { useHeroEntrance, useParallax } from '../../animations/scrollAnimations';
+import type { Product } from '../../types/product';
 import { Button } from '../ui/Button';
 import { Container } from '../ui/Container';
 
-export function HeroSection() {
+export function HeroSection({ featuredProduct }: { featuredProduct?: Product }) {
   const ref = useRef<HTMLElement>(null);
   useHeroEntrance(ref);
   useParallax(ref, { amount: 5 });
@@ -44,7 +45,9 @@ export function HeroSection() {
           </h1>
 
           <p data-hero-copy className="mt-6 max-w-md text-lead text-warm-white/75">
-            VÉLTR ONE. Precision engineering for the city and everything beyond it.
+            {featuredProduct
+              ? `${featuredProduct.title}. ${featuredProduct.description}`
+              : 'Precision engineering for the city and everything beyond it.'}
           </p>
 
           <div className="mt-10 flex flex-wrap gap-3 sm:gap-4">
@@ -54,8 +57,8 @@ export function HeroSection() {
               </Button>
             </span>
             <span data-hero-cta className="inline-flex">
-              <Button to="/products/veltr-one" variant="outline" size="lg">
-                Discover ONE <ArrowUpRight size={16} strokeWidth={1.5} />
+              <Button to={featuredProduct ? `/products/${featuredProduct.handle}` : '/collections'} variant="outline" size="lg">
+                Discover {featuredProduct?.title ?? 'the collection'} <ArrowUpRight size={16} strokeWidth={1.5} />
               </Button>
             </span>
           </div>
@@ -65,9 +68,9 @@ export function HeroSection() {
           data-hero-meta
           className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t border-line pt-6 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted-grey"
         >
-          <span>80 km est. range*</span>
-          <span>Integrated lighting</span>
-          <span>Smart display</span>
+          <span>{featuredProduct?.productType ?? 'Electric mobility'}</span>
+          <span>{featuredProduct?.options.join(' / ') || 'Configurable'}</span>
+          <span>{featuredProduct?.availableForSale ? 'Available now' : 'Sold out'}</span>
           <span className="ml-auto hidden items-center gap-2 lg:flex">
             Scroll to explore <ArrowDown size={14} strokeWidth={1.5} />
           </span>

@@ -1,13 +1,12 @@
-import { useProducts } from '../../hooks/useProducts';
+import type { Product } from '../../types/product';
 
-const labels = ['Estimated range', 'Motor', 'Battery', 'Weight'];
+const labels = ['Product type', 'Vendor', 'Options', 'Availability'];
 
-export function SpecComparison() {
-  const { products, isLoading } = useProducts();
-  const bicycles = products.filter((product) => product.productType !== 'Accessory');
+export function SpecComparison({ products }: { products: Product[] }) {
+  const bicycles = products.slice(0, 3);
 
-  if (isLoading) {
-    return <span className="label-mono text-muted-grey">Loading specifications…</span>;
+  if (!bicycles.length) {
+    return <span className="label-mono text-muted-grey">No specifications available.</span>;
   }
 
   return (

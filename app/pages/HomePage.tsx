@@ -6,15 +6,24 @@ import { LifestyleSection } from '../components/home/LifestyleSection';
 import { NewsletterSection } from '../components/home/NewsletterSection';
 import { PhilosophySection } from '../components/home/PhilosophySection';
 import { TechnologySection } from '../components/home/TechnologySection';
+import type { Product, ProductCollection } from '../lib/commerce/types';
 
-export function HomePage() {
+export function HomePage({
+  products,
+  collections: _collections,
+}: {
+  products: Product[];
+  collections: ProductCollection[];
+}) {
+  const featured = products[0];
+
   return (
     <main>
-      <HeroSection />
+      <HeroSection featuredProduct={featured} />
       <BrandStatement />
-      <FeaturedProduct />
+      <FeaturedProduct product={featured} />
       <TechnologySection />
-      <CollectionPreview />
+      <CollectionPreview products={products.slice(0, 3)} />
       <LifestyleSection />
       <PhilosophySection />
       <NewsletterSection />

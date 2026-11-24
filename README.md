@@ -80,6 +80,7 @@ constructs a service.
 - Product metafields use the newer `metafield(namespace:, key:)` syntax; no VÉLTR-style specification keys were found in this catalog, so specifications are mapped from ordinary product fields.
 - Cursors are supported for `products`, `collections.products` and `search`/`cart` line connections.
 - The legacy `app/data/products.ts` catalogue remains in the tree as an unused fallback; it is not the primary source.
+- Route loaders now fetch home/collection/product/technology/search data from the active catalog service; pages receive normalized data as props. `/collections` and `/collections/:handle` support cursor-based "Load more", and `/search?q=…` uses `QueryRoot.search`.
 
 ### Future Shopify Hydrogen migration
 
