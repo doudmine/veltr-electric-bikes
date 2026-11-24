@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { MotionConfig } from 'motion/react';
 import {
@@ -8,16 +7,21 @@ import {
   Scripts,
   ScrollRestoration,
   isRouteErrorResponse,
+  useLoaderData,
   useRouteError,
   type LinksFunction,
+  type LoaderFunctionArgs,
   type MetaFunction,
 } from 'react-router';
 import { CartDrawer } from './components/commerce/CartDrawer';
 import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
 import { CartProvider } from './contexts/CartContext';
-import { CatalogProvider } from './contexts/CatalogContext';
-import { createLegacyServices } from './lib/commerce/legacy-services';
+import type { Cart } from './types/cart';
+import { toClientCart } from './lib/commerce/cart-public';
+import { getCartId } from './lib/commerce/cart-session.server';
+import { getCommerceConfig } from './lib/commerce/config.server';
+import { getCommerceServices } from './lib/commerce/services.server';
 import stylesheet from './styles/globals.css?url';
 
 export const meta: MetaFunction = () => [
@@ -33,13 +37,30 @@ export const links: LinksFunction = () => [
   { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
 ];
 
-function AppProviders({ children }: { children: ReactNode }) {
-  const [services] = useState(() => createLegacyServices());
+export async function loader({ context, request }: LoaderFunctionArgs) {
+  const { cartService } = getCommerceServices(context, request);
+  const cartId = getCartId(request);
+  const cart = cartId ? await cartService.getCart(cartId).catch(() => null) : null;
+  return {
+    cart: toClientCart(cart),
+    simulatedCheckout: getCommerceConfig(context.env).isMock,
+  };
+}
+
+function AppProviders({
+  initialCart,
+  simulatedCheckout,
+  children,
+}: {
+  initialCart: Cart;
+  simulatedCheckout: boolean;
+  children: ReactNode;
+}) {
   return (
     <MotionConfig reducedMotion="user">
-      <CatalogProvider catalogService={services.catalogService}>
-        <CartProvider cartService={services.cartService}>{children}</CartProvider>
-      </CatalogProvider>
+      <CartProvider initialCart={initialCart} simulatedCheckout={simulatedCheckout}>
+        {children}
+      </CartProvider>
     </MotionConfig>
   );
 }
@@ -64,8 +85,9 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
+  const { cart, simulatedCheckout } = useLoaderData<typeof loader>();
   return (
-    <AppProviders>
+    <AppProviders initialCart={cart} simulatedCheckout={simulatedCheckout}>
       <div className="min-h-screen bg-obsidian text-warm-white">
         <a
           href="#main-content"

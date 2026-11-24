@@ -1,17 +1,10 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
 import { useCart } from '../../hooks/useCart';
 import { formatPrice } from '../../utils/formatPrice';
 import { Button } from '../ui/Button';
 
 export function CartSummary() {
-  const { cart, checkout, clearCart } = useCart();
-  const [message, setMessage] = useState<string | null>(null);
-
-  const onCheckout = async () => {
-    const result = await checkout();
-    setMessage(result.message);
-  };
+  const { cart, checkout, clearCart, checkoutMessage, simulatedCheckout } = useCart();
 
   return (
     <div className="border-t border-line pt-6">
@@ -20,14 +13,16 @@ export function CartSummary() {
         <span className="font-mono text-lg text-warm-white">{formatPrice(cart.subtotal)}</span>
       </div>
       <p className="mt-3 font-mono text-[0.625rem] uppercase leading-relaxed tracking-[0.14em] text-muted-grey">
-        Shipping and taxes are not calculated in this demo.
+        {simulatedCheckout
+          ? 'mock.shop checkout is simulated. No order or payment is created.'
+          : 'Shipping and taxes are calculated at checkout.'}
       </p>
 
-      <Button type="button" onClick={() => void onCheckout()} className="mt-6 w-full">
+      <Button type="button" onClick={checkout} className="mt-6 w-full">
         Checkout — placeholder
       </Button>
       <p aria-live="polite" className="mt-4 min-h-8 text-xs leading-relaxed text-lime">
-        {message}
+        {checkoutMessage}
       </p>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
@@ -36,7 +31,7 @@ export function CartSummary() {
         </Link>
         <button
           type="button"
-          onClick={() => void clearCart()}
+          onClick={clearCart}
           className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted-grey transition-colors hover:text-lime"
         >
           Clear cart

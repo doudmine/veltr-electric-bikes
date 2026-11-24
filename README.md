@@ -81,6 +81,7 @@ constructs a service.
 - Cursors are supported for `products`, `collections.products` and `search`/`cart` line connections.
 - The legacy `app/data/products.ts` catalogue remains in the tree as an unused fallback; it is not the primary source.
 - Route loaders now fetch home/collection/product/technology/search data from the active catalog service; pages receive normalized data as props. `/collections` and `/collections/:handle` support cursor-based "Load more", and `/search?q=…` uses `QueryRoot.search`.
+- The cart uses real Storefront Cart mutations through the `/cart` action. Its ID (including the secret `?key=`) is kept in an HttpOnly cookie and replaced with an opaque placeholder before any data reaches the browser. Checkout stays explicitly simulated.
 
 ### Future Shopify Hydrogen migration
 

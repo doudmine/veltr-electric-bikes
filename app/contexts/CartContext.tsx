@@ -4,95 +4,106 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import type { ReactNode } from 'react';
-import type { CartService } from '../services/cart/CartService';
-import type { Cart, CartLineInput, CheckoutResult } from '../types/cart';
+import { useFetcher } from 'react-router';
+import type { Cart, CartLineInput } from '../types/cart';
 
-const EMPTY_CART: Cart = {
-  id: 'mock-cart',
-  lines: [],
-  subtotal: { amount: '0.00', currencyCode: 'USD' },
-};
+export interface CartActionData {
+  cart: Cart;
+  message: string;
+  checkoutUrl?: string;
+  token?: string;
+}
 
 interface CartContextValue {
   cart: Cart;
   isLoading: boolean;
   isOpen: boolean;
+  checkoutMessage: string;
+  simulatedCheckout: boolean;
   openCart: () => void;
   closeCart: () => void;
-  addLine: (input: CartLineInput) => Promise<void>;
-  updateLine: (lineId: string, quantity: number) => Promise<void>;
-  removeLine: (lineId: string) => Promise<void>;
-  clearCart: () => Promise<void>;
-  checkout: () => Promise<CheckoutResult>;
+  addLine: (input: CartLineInput) => void;
+  updateLine: (lineId: string, quantity: number) => void;
+  removeLine: (lineId: string) => void;
+  clearCart: () => void;
+  checkout: () => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({
-  cartService,
+  initialCart,
+  simulatedCheckout,
   children,
 }: {
-  cartService: CartService;
+  initialCart: Cart;
+  simulatedCheckout: boolean;
   children: ReactNode;
 }) {
-  const [cart, setCart] = useState<Cart>(EMPTY_CART);
-  const [isLoading, setIsLoading] = useState(true);
+  const [cart, setCart] = useState<Cart>(initialCart);
   const [isOpen, setIsOpen] = useState(false);
+  const [checkoutMessage, setCheckoutMessage] = useState('');
+  const lastToken = useRef<string | null>(null);
+  const submissionCount = useRef(0);
+  const fetcher = useFetcher<CartActionData>();
 
   useEffect(() => {
-    let active = true;
-    cartService
-      .getCart()
-      .then((next) => {
-        if (active) setCart(next);
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [cartService]);
+    const result = fetcher.data;
+    if (!result?.token || result.token === lastToken.current) return;
+    lastToken.current = result.token;
+    setCart(result.cart);
+    setCheckoutMessage(result.message ?? '');
+  }, [fetcher.data]);
+
+  const submit = useCallback(
+    (fields: Record<string, string>) => {
+      const token = String(++submissionCount.current);
+      fetcher.submit({ ...fields, token }, { method: 'post', action: '/cart' });
+    },
+    [fetcher],
+  );
 
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
 
   const addLine = useCallback(
-    async (input: CartLineInput) => {
-      setCart(await cartService.addLine(input));
+    (input: CartLineInput) => {
       setIsOpen(true);
+      submit({
+        intent: 'add',
+        variantId: input.variantId,
+        quantity: String(input.quantity),
+      });
     },
-    [cartService],
+    [submit],
   );
 
   const updateLine = useCallback(
-    async (lineId: string, quantity: number) => {
-      setCart(await cartService.updateLine(lineId, quantity));
+    (lineId: string, quantity: number) => {
+      submit({ intent: 'update', lineId, quantity: String(quantity) });
     },
-    [cartService],
+    [submit],
   );
 
   const removeLine = useCallback(
-    async (lineId: string) => {
-      setCart(await cartService.removeLine(lineId));
-    },
-    [cartService],
+    (lineId: string) => submit({ intent: 'remove', lineId }),
+    [submit],
   );
 
-  const clearCart = useCallback(async () => {
-    setCart(await cartService.clearCart());
-  }, [cartService]);
-
-  const checkout = useCallback(() => cartService.checkout(), [cartService]);
+  const clearCart = useCallback(() => submit({ intent: 'clear' }), [submit]);
+  const checkout = useCallback(() => submit({ intent: 'checkout' }), [submit]);
 
   const value = useMemo<CartContextValue>(
     () => ({
       cart,
-      isLoading,
+      isLoading: fetcher.state !== 'idle',
       isOpen,
+      checkoutMessage,
+      simulatedCheckout,
       openCart,
       closeCart,
       addLine,
@@ -101,7 +112,7 @@ export function CartProvider({
       clearCart,
       checkout,
     }),
-    [cart, isLoading, isOpen, openCart, closeCart, addLine, updateLine, removeLine, clearCart, checkout],
+    [cart, fetcher.state, isOpen, checkoutMessage, simulatedCheckout, openCart, closeCart, addLine, updateLine, removeLine, clearCart, checkout],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
