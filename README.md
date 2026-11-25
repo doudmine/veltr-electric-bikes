@@ -96,8 +96,10 @@ products, collections, collection contents, product details and search results; 
 receive normalized data as props. `/collections` and `/collections/:handle` support
 cursor-based "Load more"; `/search?q=…` uses `QueryRoot.search`.
 
-Products without media render an explicit "Imagery not available" panel rather than a
-broken image. Attach product media in Shopify to populate the gallery.
+Each product has two Unsplash-sourced media images attached in Shopify, so galleries are
+populated. Collections `bikes`, `accessories` and `all` are created and published via
+Admin GraphQL. Products without media still render an explicit "Imagery not available"
+panel rather than a broken image.
 
 ### Cart and checkout
 

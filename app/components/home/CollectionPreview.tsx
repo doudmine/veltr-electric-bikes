@@ -37,7 +37,7 @@ export function CollectionPreview({ products }: { products: Product[] }) {
         </div>
 
         <p className="mt-10 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted-grey">
-          Catalog data from mock.shop (demonstration).
+          Catalog data from the live Shopify demonstration store.
         </p>
       </Container>
     </section>

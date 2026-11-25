@@ -98,7 +98,9 @@ export function CollectionPage({ collection, products, collections, handle }: Co
     );
   }
 
-  const relatedCollections = collections.filter((item) => item.handle !== collection?.handle).slice(0, 3);
+  const relatedCollections = collections
+    .filter((item) => item.handle !== collection?.handle && item.handle !== 'frontpage')
+    .slice(0, 3);
 
   return (
     <main>
@@ -192,7 +194,7 @@ export function CollectionPage({ collection, products, collections, handle }: Co
           </div>
 
           <p className="mt-12 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted-grey">
-            Catalog data provided by mock.shop (demonstration).
+            Catalog data provided by the live Shopify demonstration store.
           </p>
         </Container>
       </section>

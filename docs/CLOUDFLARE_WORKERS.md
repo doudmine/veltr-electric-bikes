@@ -64,7 +64,7 @@ The dry run prints the Worker bindings and bundle size without deploying.
 
 1. Rotate credentials that were shared in chat (Admin token/app secret), and update any
    local `.env` / `.dev.vars` and Worker secrets.
-2. Attach product media in Shopify so galleries are populated.
+2. Product media and collections are already seeded in Shopify; confirm they look right.
 3. Re-run the dry run, then `yarn deploy:cloudflare`.
 4. Optionally add a custom domain in the Cloudflare dashboard.
 5. Run a test checkout in Shopify to confirm the handoff.
