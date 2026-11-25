@@ -1,14 +1,21 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "veltr-storefront",
+  // React Router's production build emits a module Worker with a default fetch handler.
   "main": "./dist/server/index.js",
   "compatibility_date": "2026-11-23",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./dist/client"
   },
+  "observability": {
+    "enabled": true
+  },
+  // Non-secret configuration only. Storefront token is supplied as a Worker secret:
+  //   wrangler secret put PUBLIC_STOREFRONT_API_TOKEN
   "vars": {
-    "COMMERCE_PROVIDER": "mock-shop",
-    "PUBLIC_STORE_DOMAIN": "kerb-circuit-93bcb160.mock.shop",
-    "PUBLIC_STOREFRONT_ID": "0"
+    "COMMERCE_PROVIDER": "shopify",
+    "PUBLIC_STORE_DOMAIN": "veltr-dyurynce.myshopify.com",
+    "PUBLIC_STOREFRONT_ID": "436298"
   }
 }

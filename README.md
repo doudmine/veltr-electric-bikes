@@ -29,6 +29,11 @@ yarn typecheck    # react-router typegen + tsc --noEmit
 yarn build        # client + SSR build to dist/
 yarn preview      # serve the production build
 python3 scripts/build-image-assets.py   # rebuild local WebP assets (Pillow)
+
+# Cloudflare Workers (see docs/CLOUDFLARE_WORKERS.md; nothing is deployed yet)
+yarn deploy:cloudflare:dry   # build + Wrangler dry run
+wrangler dev --port 8787     # local Workers runtime test
+yarn deploy:cloudflare       # build + deploy (when ready)
 ```
 
 ## Architecture
@@ -145,6 +150,9 @@ assets are honest stand-ins.
 | GSAP hero/reveals/parallax, Motion transitions, reduced-motion emulation | pass |
 | Responsive 390/768/1440 px; Lighthouse Accessibility / Best Practices / SEO | 1.0 / 1.0 / 1.0 |
 | Production build served via `yarn preview` | pass |
+| Cloudflare Workers: Wrangler dry run + local `wrangler dev` SSR/cart smoke test | pass (not deployed) |
+
+Deployment instructions: [docs/CLOUDFLARE_WORKERS.md](docs/CLOUDFLARE_WORKERS.md).
 
 **Still merchant-side work:** attaching product media in Shopify, configuring real
 inventory/prices, and completing a test payment in Shopify checkout. The Storefront

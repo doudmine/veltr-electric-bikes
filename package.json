@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "react-router build",
     "preview": "vite preview",
-    "typecheck": "react-router typegen && tsc --noEmit"
+    "typecheck": "react-router typegen && tsc --noEmit",
+    "deploy:cloudflare:dry": "yarn build && wrangler deploy --dry-run --outdir dist-worker",
+    "deploy:cloudflare": "yarn build && wrangler deploy"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -35,7 +37,8 @@
     "postcss": "^8.5.33",
     "tailwindcss": "^3.4.19",
     "typescript": "^5.9.3",
-    "vite": "^8.3.8"
+    "vite": "^8.3.8",
+    "wrangler": "^4.168.0"
   },
   "engines": {
     "node": "^22.12 || ^24"
