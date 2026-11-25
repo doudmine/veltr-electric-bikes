@@ -31,7 +31,7 @@ export function ProductPage({ product, related }: { product: Product | null; rel
     setQuantity(1);
   }, [product]);
 
-  if (!product || !selectedVariant || !activeImage) {
+  if (!product || !selectedVariant) {
     return (
       <main>
         <PageIntro
@@ -58,7 +58,7 @@ export function ProductPage({ product, related }: { product: Product | null; rel
       variantTitle: selectedVariant.title,
       price: selectedVariant.price,
       quantity,
-      image: selectedVariant.image ?? activeImage,
+      image: selectedVariant.image ?? activeImage ?? undefined,
     });
   };
 
@@ -107,14 +107,16 @@ export function ProductPage({ product, related }: { product: Product | null; rel
         <Container>
           <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
             <div className="aspect-[16/10] overflow-hidden bg-surface">
-              <img
-                src={storyImage.src}
-                alt={storyImage.altText}
-                width={storyImage.width}
-                height={storyImage.height}
-                loading="lazy"
-                className="h-full w-full object-cover"
-              />
+              {storyImage && (
+                <img
+                  src={storyImage.src}
+                  alt={storyImage.altText}
+                  width={storyImage.width}
+                  height={storyImage.height}
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              )}
             </div>
             <div>
               <p className="label-mono text-lime">Design / Philosophy</p>

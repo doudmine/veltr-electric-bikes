@@ -76,7 +76,10 @@ export async function action({ context, request }: ActionFunctionArgs) {
       message = 'Unknown cart action.';
   }
 
-  return data({ cart: toClientCart(cart), message, checkoutUrl, token }, { headers });
+  return data(
+    { cart: toClientCart(cart), message, checkoutUrl: checkoutUrl ?? cart?.checkoutUrl, token },
+    { headers },
+  );
 }
 
 export default CartPage;

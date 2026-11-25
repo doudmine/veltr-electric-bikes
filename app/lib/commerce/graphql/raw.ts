@@ -24,6 +24,10 @@ export interface RawVariant {
   compareAtPrice?: RawMoney | null;
 }
 
+export interface RawMetafield {
+  value: string | null;
+}
+
 export interface RawProduct {
   id: string;
   handle: string;
@@ -37,6 +41,15 @@ export interface RawProduct {
   priceRange: { minVariantPrice: RawMoney; maxVariantPrice: RawMoney };
   compareAtPriceRange?: { minVariantPrice: RawMoney } | null;
   options: Array<{ name: string; values: string[] }>;
+  range?: RawMetafield | null;
+  motor?: RawMetafield | null;
+  battery?: RawMetafield | null;
+  weight?: RawMetafield | null;
+  features?: RawMetafield | null;
+  output?: RawMetafield | null;
+  load?: RawMetafield | null;
+  material?: RawMetafield | null;
+  compatibility?: RawMetafield | null;
   variants: { nodes: RawVariant[] };
 }
 

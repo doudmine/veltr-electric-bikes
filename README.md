@@ -1,12 +1,13 @@
 # VÉLTR
 
 A premium e-commerce concept for a **fictional** electric mobility brand, built with
-Shopify Hydrogen and React Router 7 framework mode. It currently runs against
-[mock.shop](https://mock.shop/) (no credentials required); the real Shopify Storefront
-API can be enabled later by changing environment variables only.
+Shopify Hydrogen and React Router 7 framework mode. The active commerce provider is a
+**live Shopify store** using its Storefront API. mock.shop remains a credential-free
+fallback that can be re-enabled with a single environment variable.
 
-Products, prices, specifications and checkout are demonstration data. mock.shop checkout
-is simulated — no order is created and no payment is processed.
+The five VÉLTR products and their metafields were created in the live store via Admin
+GraphQL. Product data and prices are demonstration data; checkout now hands off to
+Shopify's real hosted checkout.
 
 ## Requirements
 
@@ -58,9 +59,12 @@ server.ts                   runtime-agnostic Web fetch entry
 `app/lib/commerce/services.server.ts` is the single switch:
 
 ```ts
-COMMERCE_PROVIDER=mock-shop   # default; needs no token
-COMMERCE_PROVIDER=shopify     # real Storefront API
+COMMERCE_PROVIDER=shopify     # active: live Shopify Storefront API
+COMMERCE_PROVIDER=mock-shop   # fallback: credential-free mock.shop catalog
 ```
+
+The live store uses its **public** Storefront token. An Admin `shpat_…` token does not
+work as a Storefront token; it is used separately for Admin GraphQL operations.
 
 `MockShopCatalogService` / `MockShopCartService` and their `ShopifyStorefront*`
 subclasses share identical GraphQL documents and mappers. UI components depend only on
@@ -80,21 +84,26 @@ Copy `.env.example` to `.env` and never commit real values. See
 
 ### Catalog
 
-Active mock catalog: **Kerb Circuit** (`kerb-circuit-93bcb160.mock.shop`), selected from
-mock.shop's directory for its electric mobility range. Route loaders fetch products,
-collections, collection contents, product details and search results; pages receive
-normalized data as props. `/collections` and `/collections/:handle` support cursor-based
-"Load more"; `/search?q=…` uses `QueryRoot.search`.
+The live store contains the seeded VÉLTR catalogue (`veltr-one`, `veltr-x`,
+`veltr-cargo`, `integrated-light-kit`, `modular-cargo-deck`) with `custom` metafields for
+range, motor, battery, weight, features and accessory details. Route loaders fetch
+products, collections, collection contents, product details and search results; pages
+receive normalized data as props. `/collections` and `/collections/:handle` support
+cursor-based "Load more"; `/search?q=…` uses `QueryRoot.search`.
+
+Products without media render an explicit "Imagery not available" panel rather than a
+broken image. Attach product media in Shopify to populate the gallery.
 
 ### Cart and checkout
 
 The `/cart` action uses real Storefront Cart mutations (`cartCreate`, `cartLinesAdd`,
 `cartLinesUpdate`, `cartLinesRemove`). The cart ID contains a secret `?key=` component:
 it is stored only in an HttpOnly cookie and replaced with the opaque `"current"` value
-before any data reaches the browser. Checkout stays labeled as simulated for mock.shop;
-with a real store the UI automatically shows a link to the genuine `checkoutUrl`.
+before any data reaches the browser. With the live provider the UI shows a
+"Continue to checkout" link to Shopify's real hosted checkout; mock.shop keeps the
+explicit simulated-checkout placeholder.
 
-### Verified mock.shop limitations
+### Verified mock.shop limitations (fallback provider)
 
 - Checkout is simulated: a URL is returned, but no order or payment is created.
 - `products(query: …)` silently ignores the filter; search uses `QueryRoot.search`.
@@ -129,10 +138,15 @@ assets are honest stand-ins.
 | Catalog loaders, cursor "Load more" (12 → 24 cards), search results | pass |
 | Variant selection + server cart add/update/remove/clear; subtotal calculation | pass |
 | Cart cookie HttpOnly; no cart secret in DOM, action body or client bundle | pass |
-| Simulated checkout message | pass |
+| Live store: products, variants and `custom` metafields via Storefront API | pass |
+| Live store: cart add + genuine checkout URL / "Continue to checkout" link | pass |
+| Admin GraphQL: metafield definitions, product seeding, publication to sales channels | pass |
+| Simulated checkout message (mock.shop fallback) | pass |
 | GSAP hero/reveals/parallax, Motion transitions, reduced-motion emulation | pass |
 | Responsive 390/768/1440 px; Lighthouse Accessibility / Best Practices / SEO | 1.0 / 1.0 / 1.0 |
 | Production build served via `yarn preview` | pass |
 
-**Requires a real Shopify store:** actual checkout/payment, real inventory and prices,
-customer data, and Storefront API rate limits/credentials.
+**Still merchant-side work:** attaching product media in Shopify, configuring real
+inventory/prices, and completing a test payment in Shopify checkout. The Storefront
+public token is intentionally public; the Admin token and app secret are server-only and
+are never included in the browser bundle or version control.

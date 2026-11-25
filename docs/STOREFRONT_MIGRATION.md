@@ -3,6 +3,29 @@
 The application already routes every commerce operation through a provider abstraction.
 Switching backends is an environment/configuration change, **not** a UI rewrite.
 
+## Current state
+
+The live store is active (`COMMERCE_PROVIDER=shopify`). Its five VÉLTR products and
+`custom` metafields were created with Admin GraphQL and published to the Online Store,
+Point of Sale and headless sales channels. The Storefront API uses the store's **public**
+token; the Admin `shpat_…` token is not a Storefront token.
+
+For a fresh store, repeat these Admin-side steps:
+
+1. Obtain an Admin API token with `read_products`, `write_products`, `read_publications`,
+   `write_publications` and `write_product_listings`. Shopify app credentials can be
+   exchanged via `POST /admin/oauth/access_token` with a `client_credentials` grant.
+2. Create metafield definitions (`metafieldDefinitionCreate`) in the `custom` namespace
+   with `ownerType: PRODUCT`, `storefront: PUBLIC_READ` access and keys: `range`,
+   `motor`, `battery`, `weight`, `features`, `output`, `load`, `material`,
+   `compatibility`.
+3. Create/update products with `productSet`, including `productOptions` (Color),
+   `variants` with `optionValues: [{ name, optionName: "Color" }]`, and `metafields`.
+4. Publish them with `publishablePublish(id: productId, input: [{ publicationId }])`;
+   otherwise the Storefront API returns no products.
+5. Set `COMMERCE_PROVIDER=shopify` and the public Storefront token in `.env`, then
+   restart the dev server.
+
 ## What is already backend-agnostic
 
 - All components receive normalized `Product`, `Collection` and `Cart` objects.
@@ -15,9 +38,10 @@ Switching backends is an environment/configuration change, **not** a UI rewrite.
 
 ## 1. Obtain Storefront API credentials
 
-In your Shopify admin, create or use a Storefront API access token. For server-side
-rendering, a **private** token is preferred because it allows buyer-IP context and is
-never exposed to the browser. An Admin API token must never be used here.
+In your Shopify admin, create or use a Storefront API access token. The store's **public**
+token is sufficient for catalog reads and cart mutations. A private Storefront token is
+optional if you later want buyer-IP context (the client supports both). An Admin
+`shpat_…` token is **not** a Storefront token and must never be used here.
 
 Note your store domain, e.g. `your-store.myshopify.com`, and optional storefront ID.
 
@@ -29,15 +53,16 @@ Copy `.env.example` to `.env` and set:
 COMMERCE_PROVIDER=shopify
 PUBLIC_STORE_DOMAIN=your-store.myshopify.com
 PUBLIC_STOREFRONT_ID=123456
-PRIVATE_STOREFRONT_API_TOKEN=shpat_...   # server-only; never commit
+PUBLIC_STOREFRONT_API_TOKEN=your-public-storefront-token
+# PRIVATE_STOREFRONT_API_TOKEN=...   # optional; server-only, never commit
 ```
 
 `SESSION_SECRET` is optional at this stage; it is reserved for future Hydrogen session
 usage. Restart the dev server after changing `.env`.
 
 `getCommerceConfig()` in `app/lib/commerce/config.server.ts` validates the configuration:
-the `shopify` provider requires a store domain and a private token, and throws a clear
-server error if they are missing.
+the `shopify` provider requires a store domain and either a public or private Storefront
+token, and throws a clear server error if they are missing.
 
 ## 3. How the switch works
 
@@ -45,14 +70,14 @@ server error if they are missing.
 
 | `COMMERCE_PROVIDER` | Catalog service | Cart service |
 |---|---|---|
-| `mock-shop` (default) | `MockShopCatalogService` | `MockShopCartService` (simulated checkout) |
-| `shopify` | `ShopifyStorefrontCatalogService` | `ShopifyStorefrontCartService` (real checkout) |
+| `shopify` (active) | `ShopifyStorefrontCatalogService` | `ShopifyStorefrontCartService` (real checkout) |
+| `mock-shop` (fallback) | `MockShopCatalogService` | `MockShopCartService` (simulated checkout) |
 
 The `ShopifyStorefront*` classes extend the same implementations with
 `simulatedCheckout = false`; all queries and mappers are shared. The Storefront client in
-`app/lib/commerce/client.server.ts` switches from a tokenless public client to a private
-client with `buyerIp` when the provider is `shopify`. The API version is pinned in one
-place (`STOREFRONT_API_VERSION`).
+`app/lib/commerce/client.server.ts` uses a private client with `buyerIp` when a private
+token is configured, otherwise a public client with the public token. The API version is
+pinned in one place (`STOREFRONT_API_VERSION`).
 
 ## 4. Automatic UI changes after the switch
 

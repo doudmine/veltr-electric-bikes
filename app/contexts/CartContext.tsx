@@ -48,7 +48,7 @@ export function CartProvider({
   const [cart, setCart] = useState<Cart>(initialCart);
   const [isOpen, setIsOpen] = useState(false);
   const [checkoutMessage, setCheckoutMessage] = useState('');
-  const [checkoutUrl, setCheckoutUrl] = useState<string | undefined>();
+  const [checkoutUrl, setCheckoutUrl] = useState<string | undefined>(initialCart.checkoutUrl);
   const lastToken = useRef<string | null>(null);
   const submissionCount = useRef(0);
   const fetcher = useFetcher<CartActionData>();

@@ -37,6 +37,15 @@ const PRODUCT_FIELDS = `
     minVariantPrice { amount currencyCode }
   }
   options { name values }
+  range: metafield(namespace: "custom", key: "range") { value }
+  motor: metafield(namespace: "custom", key: "motor") { value }
+  battery: metafield(namespace: "custom", key: "battery") { value }
+  weight: metafield(namespace: "custom", key: "weight") { value }
+  features: metafield(namespace: "custom", key: "features") { value }
+  output: metafield(namespace: "custom", key: "output") { value }
+  load: metafield(namespace: "custom", key: "load") { value }
+  material: metafield(namespace: "custom", key: "material") { value }
+  compatibility: metafield(namespace: "custom", key: "compatibility") { value }
   variants(first: 100) { nodes { ${VARIANT_FIELDS} } }
 `;
 

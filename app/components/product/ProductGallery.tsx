@@ -8,7 +8,7 @@ export function ProductGallery({
   onSelect,
 }: {
   product: Product;
-  activeImage: ProductImage;
+  activeImage: ProductImage | null;
   onSelect: (image: ProductImage) => void;
 }) {
   const reducedMotion = useReducedMotion();
@@ -22,9 +22,9 @@ export function ProductGallery({
             type="button"
             onClick={() => onSelect(image)}
             aria-label={`View product image ${index + 1}`}
-            aria-pressed={image.id === activeImage.id}
+            aria-pressed={image.id === activeImage?.id}
             className={`relative h-20 w-16 shrink-0 overflow-hidden border transition-colors ${
-              image.id === activeImage.id ? 'border-lime' : 'border-line hover:border-muted-grey'
+              image.id === activeImage?.id ? 'border-lime' : 'border-line hover:border-muted-grey'
             }`}
           >
             <img
@@ -40,20 +40,26 @@ export function ProductGallery({
       </div>
 
       <div className="relative order-1 aspect-[4/5] overflow-hidden bg-surface lg:order-2">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.img
-            key={activeImage.src}
-            src={activeImage.src}
-            alt={activeImage.altText}
-            width={activeImage.width}
-            height={activeImage.height}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reducedMotion ? 0 : 0.35 }}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        </AnimatePresence>
+        {activeImage ? (
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.img
+              key={activeImage.src}
+              src={activeImage.src}
+              alt={activeImage.altText}
+              width={activeImage.width}
+              height={activeImage.height}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.35 }}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </AnimatePresence>
+        ) : (
+          <div className="flex h-full w-full items-center justify-center border border-line">
+            <span className="label-mono text-muted-grey">Imagery not available</span>
+          </div>
+        )}
       </div>
     </div>
   );

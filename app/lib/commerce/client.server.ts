@@ -32,25 +32,42 @@ export function createCommerceClient(
     });
   }
 
-  if (!config.privateToken) {
-    throw new Error('PRIVATE_STOREFRONT_API_TOKEN is required when COMMERCE_PROVIDER=shopify');
+  if (config.privateToken) {
+    const buyerIp =
+      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+      request.headers.get('cf-connecting-ip') ||
+      '127.0.0.1';
+
+    return createStorefrontClient({
+      type: 'private',
+      requestContext: createShopifyRequestContext({ request, i18n, buyerIp }),
+      config: {
+        storeDomain: config.storeDomain,
+        privateStorefrontToken: config.privateToken,
+        storefrontId: config.storefrontId,
+        apiVersion: STOREFRONT_API_VERSION,
+        cache,
+        waitUntil,
+      },
+    });
   }
 
-  const buyerIp =
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('cf-connecting-ip') ||
-    '127.0.0.1';
+  if (config.publicToken) {
+    return createStorefrontClient({
+      type: 'public',
+      requestContext: createShopifyRequestContext({ request, i18n }),
+      config: {
+        storeDomain: config.storeDomain,
+        publicStorefrontToken: config.publicToken,
+        storefrontId: config.storefrontId,
+        apiVersion: STOREFRONT_API_VERSION,
+        cache,
+        waitUntil,
+      },
+    });
+  }
 
-  return createStorefrontClient({
-    type: 'private',
-    requestContext: createShopifyRequestContext({ request, i18n, buyerIp }),
-    config: {
-      storeDomain: config.storeDomain,
-      privateStorefrontToken: config.privateToken,
-      storefrontId: config.storefrontId,
-      apiVersion: STOREFRONT_API_VERSION,
-      cache,
-      waitUntil,
-    },
-  });
+  throw new Error(
+    'COMMERCE_PROVIDER=shopify requires PUBLIC_STOREFRONT_API_TOKEN or PRIVATE_STOREFRONT_API_TOKEN',
+  );
 }

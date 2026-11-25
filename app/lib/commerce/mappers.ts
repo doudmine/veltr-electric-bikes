@@ -1,5 +1,12 @@
 import type { Cart, CartLine } from '../../types/cart';
-import type { Money, Product, ProductImage, ProductVariant } from '../../types/product';
+import type {
+  Money,
+  Product,
+  ProductFeature,
+  ProductImage,
+  ProductSpecification,
+  ProductVariant,
+} from '../../types/product';
 import type {
   RawCart,
   RawCollection,
@@ -64,6 +71,41 @@ export function mapProduct(raw: RawProduct): Product {
     ? [featured, ...images]
     : images;
 
+  const metafieldSpecifications: ProductSpecification[] = (
+    [
+      ['Estimated range', raw.range?.value],
+      ['Motor', raw.motor?.value],
+      ['Battery', raw.battery?.value],
+      ['Weight', raw.weight?.value],
+      ['Light output', raw.output?.value],
+      ['Load capacity', raw.load?.value],
+      ['Material', raw.material?.value],
+      ['Compatibility', raw.compatibility?.value],
+    ] as Array<[string, string | null | undefined]>
+  )
+    .filter((entry): entry is [string, string] => Boolean(entry[1]))
+    .map(([label, value]) => ({ label, value }));
+
+  const specifications = metafieldSpecifications.length
+    ? metafieldSpecifications
+    : [
+        { label: 'Product type', value: raw.productType || '—' },
+        { label: 'Vendor', value: raw.vendor || '—' },
+        {
+          label: 'Options',
+          value: (raw.options ?? []).map((option) => `${option.name}: ${option.values.join(', ')}`).join(' / ') || '—',
+        },
+        { label: 'Availability', value: raw.availableForSale ? 'Available' : 'Sold out' },
+      ];
+
+  const features: ProductFeature[] = raw.features?.value
+    ? raw.features.value
+        .split(/\n|\|/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((title) => ({ title }))
+    : [];
+
   return {
     id: raw.id,
     handle: raw.handle,
@@ -76,16 +118,8 @@ export function mapProduct(raw: RawProduct): Product {
     variants: (raw.variants?.nodes ?? []).map(mapVariant),
     availableForSale: raw.availableForSale,
     options: (raw.options ?? []).map((option) => option.name),
-    specifications: [
-      { label: 'Product type', value: raw.productType || '—' },
-      { label: 'Vendor', value: raw.vendor || '—' },
-      {
-        label: 'Options',
-        value: (raw.options ?? []).map((option) => `${option.name}: ${option.values.join(', ')}`).join(' / ') || '—',
-      },
-      { label: 'Availability', value: raw.availableForSale ? 'Available' : 'Sold out' },
-    ],
-    features: [],
+    specifications,
+    features,
   };
 }
 
